@@ -1,0 +1,24 @@
+UtiliKit Presentation Editor: changes made to DeckCraft
+=======================================================
+
+UtiliKit Presentation Editor is based on DeckCraft (https://github.com/storytold/deckcraft), an open-source project by the
+ArtCraft team and contributors, used under the MIT and Apache-2.0 licences (LICENSE-MIT,
+LICENSE-APACHE, NOTICE, ATTRIBUTION.md). This is a modified version. It is not affiliated with or
+endorsed by the ArtCraft team.
+
+Base: DeckCraft v0.20.0. Changes in this version (notice of modification, Apache-2.0 section 4b):
+
+- Product name shown to users is "UtiliKit Presentation Editor": the browser page title, title bar, About dialog,
+  and status and error messages. Saved presentations carry this name as the application. New comments
+  default to the author "Guest". The built-in theme "DeckCraft" is called "Classic". Crate names,
+  internal identifiers and file formats are unchanged.
+- The ArtCraft name, marks and links were removed from the interface: the Discord links and the
+  getartcraft.com link are gone, About links to https://utilikit.eu/presentation-editor/ and to the
+  upstream repository. The update check was removed. The logo drawn in code and the web page icon
+  are our own (assets/utilikit/, not covered by the DeckCraft licence).
+- Save, and Save As from the keyboard, write .pptx by default, and a downloaded presentation no longer shows as edited.
+- Fonts: the web build embeds the Latin presentation fonts of craft-fonts (Carlito, Caladea, Liberation,
+  Inter, Lato, Merriweather, Montserrat, Nunito Sans, Open Sans, Playfair Display, Poppins, Roboto)
+  and its Arabic, Hebrew, Thai, Georgian, Devanagari and symbol faces, so presentations made
+  elsewhere keep their line breaks. Licences in OFL-*.txt.
+- The web site ships this file with the licences and notices, without upstream's README.

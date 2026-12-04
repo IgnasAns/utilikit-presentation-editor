@@ -1,0 +1,89 @@
+name: UtiliKit web build
+
+# Reproduces upstream's release `web` job (craft-common-actions release.yml) without secrets,
+# signing or publishing. Manual only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web (wasm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      RUST_BACKTRACE: 1
+      TRUNK_VERSION: "0.21.14"
+      TRUNK_SHA256: "f2b4680cd239693a646a2795e4633c625328d7b2a044fbe749fa3a2fe9e7036b"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust (latest stable, wasm32 target), as upstream releases do
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+          rustc --version
+
+      - name: Install Trunk
+        run: |
+          url="https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VERSION}/trunk-x86_64-unknown-linux-gnu.tar.gz"
+          curl --proto '=https' --proto-redir =https -fsSL -o "$RUNNER_TEMP/trunk.tar.gz" "$url"
+          echo "$TRUNK_SHA256  $RUNNER_TEMP/trunk.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/.cargo/bin"
+          tar -xz -C "$HOME/.cargo/bin" -f "$RUNNER_TEMP/trunk.tar.gz" trunk
+          trunk --version
+
+      - name: Check out craft-fonts at upstream's pinned revision
+        # The same pin release.yml passes (craft-fonts-ref). Which faces the web build embeds is
+        # decided in crates/fonts/build.rs.
+        run: |
+          rev=37827adc41fd165f9a9234ac40f94dbad353aa69
+          mkdir craft-fonts
+          git -C craft-fonts init -q
+          git -C craft-fonts fetch -q --depth 1 https://github.com/storytold/craft-fonts.git "$rev"
+          git -C craft-fonts checkout -q FETCH_HEAD
+          test -d craft-fonts/fonts
+          # Families the build never embeds, or only natively: their licences stay out of the site.
+          rm -rf craft-fonts/fonts/{source-sans-3,source-serif-4,noto-sans-cjk-sc,shippori-mincho,biz-ud-mincho,lxgw-wenkai-lite,nanum-gothic,noto-sans-symbols-2}/OFL.txt
+          echo "CRAFT_FONTS_DIR=$GITHUB_WORKSPACE/craft-fonts" >> "$GITHUB_ENV"
+          echo "CRAFT_FONTS_REQUIRED=1" >> "$GITHUB_ENV"
+
+      - name: Build and zip
+        run: |
+          export DECKCRAFT_BUILD_SHA="$GITHUB_SHA"
+          export DECKCRAFT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+          packaging/web/package.sh
+
+      - name: Assemble the site
+        run: |
+          set -euo pipefail
+          site=$(echo target/web-package/deckcraft-web-*)
+          test -f "$site/index.html"
+          rm -rf site-out
+          mkdir -p site-out dist/out
+          # UtiliKit build: ship the licences, notices and our change list; drop upstream's
+          # README and hosting notes (ArtCraft branding, not needed on the site).
+          cp UTILIKIT-CHANGES.txt ATTRIBUTION.md "$site/"
+          rm -f "$site/README.md" "$site/HOSTING.md"
+          ls "$site"/OFL-*.txt
+          for f in LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md UTILIKIT-CHANGES.txt; do test -f "$site/$f"; done
+          cp -R "$site/." site-out/
+          (cd site-out && zip -qr9 "$GITHUB_WORKSPACE/dist/out/deckcraft-web-fixed.zip" .)
+          du -sh site-out; ls -l site-out | head -40; find site-out -type f -size +5M | xargs ls -l
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site-out
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-zip
+          path: dist/out/deckcraft-web-fixed.zip
+          if-no-files-found: error

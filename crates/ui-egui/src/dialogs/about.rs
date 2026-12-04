@@ -1,4 +1,4 @@
-use super::{Color32, CornerRadius, Rect, Sense, SlideApp, Stroke, Tokens, Ui, pos2, theme, vec2};
+use super::{Color32, CornerRadius, Rect, Sense, SlideApp, Tokens, Ui, pos2, theme, vec2};
 
 /// Room the About credits need for their table; the About tab keeps its compact size.
 pub(super) const CREDITS_SIZE: egui::Vec2 = vec2(820.0, 380.0);
@@ -23,12 +23,11 @@ pub fn about(_app: &mut SlideApp, ui: &mut Ui) {
         ui.label(egui::RichText::new(crate::flavor::app_name()).font(theme::bold(22.0)));
         ui.label(egui::RichText::new(version_line()).color(t.text_dim));
         ui.add_space(6.0);
-        ui.label("Presentations and slide shows, rebuilt from scratch in pure Rust.");
-        ui.label("An open-source, clean-room project. Not affiliated with Microsoft.");
+        ui.label("Presentations and slide shows in your browser.");
+        ui.label("A modified version of the open-source DeckCraft. Not affiliated with its makers or Microsoft.");
         ui.add_space(6.0);
-        ui.hyperlink_to("Join our community on Discord", deckcraft_engine::links::DISCORD);
-        ui.hyperlink_to("getartcraft.com/apps/deckcraft", deckcraft_engine::links::APP_PAGE);
-        ui.hyperlink_to("Source on GitHub", deckcraft_engine::links::GITHUB);
+        ui.hyperlink_to("utilikit.eu/presentation-editor", "https://utilikit.eu/presentation-editor/");
+        ui.hyperlink_to("Open-source project (DeckCraft)", deckcraft_engine::links::GITHUB);
         ui.add_space(6.0);
         ui.label(egui::RichText::new("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors").size(11.0).color(t.text_faint));
     });
@@ -49,20 +48,23 @@ pub fn version_line() -> String {
     s
 }
 
-/// DeckCraft's mark, drawn in code: a slide card with a play triangle in our orange.
+/// The mark, drawn in code: a white slide with a title line and bars on an indigo card.
 pub fn paint_logo(p: &egui::Painter, r: Rect) {
-    let orange = Color32::from_rgb(0xF2, 0x6B, 0x1D);
-    let deep = Color32::from_rgb(0xC2, 0x4E, 0x14);
+    let front = Color32::from_rgb(0x63, 0x66, 0xF1);
+    let deep = Color32::from_rgb(0x43, 0x38, 0xCA);
     let card = r.shrink(r.width() * 0.08);
     p.rect_filled(card.translate(vec2(r.width() * 0.04, r.width() * 0.05)), CornerRadius::same((r.width() * 0.14) as u8), deep);
-    p.rect_filled(card, CornerRadius::same((r.width() * 0.14) as u8), orange);
+    p.rect_filled(card, CornerRadius::same((r.width() * 0.14) as u8), front);
     let c = card.center();
-    let s = card.width() * 0.22;
-    p.add(egui::Shape::convex_polygon(
-        vec![pos2(c.x - s * 0.7, c.y - s), pos2(c.x + s, c.y), pos2(c.x - s * 0.7, c.y + s)],
-        Color32::WHITE,
-        Stroke::NONE,
-    ));
+    let w = card.width();
+    let slide = Rect::from_center_size(c, vec2(w * 0.66, w * 0.46));
+    p.rect_filled(slide, CornerRadius::same((w * 0.05) as u8), Color32::WHITE);
+    let (l, b) = (slide.min.x + w * 0.08, slide.max.y - w * 0.07);
+    p.rect_filled(Rect::from_min_size(pos2(l, slide.min.y + w * 0.08), vec2(w * 0.3, w * 0.06)), CornerRadius::ZERO, front);
+    for (i, h) in [0.1, 0.16, 0.22].into_iter().enumerate() {
+        let x = l + w * (0.26 + 0.09 * i as f32);
+        p.rect_filled(Rect::from_min_max(pos2(x, b - w * h), pos2(x + w * 0.06, b)), CornerRadius::ZERO, deep);
+    }
 }
 
 #[cfg(test)]

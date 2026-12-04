@@ -149,7 +149,11 @@ fn manifest(dir: &std::path::Path, manifest: &std::path::Path, wasm: bool) -> Re
         if is_excluded_family(family) {
             continue;
         }
-        if wasm && !matches!((*family, *style), ("BIZ UDPGothic", "Regular") | ("Inter", "Regular" | "Bold" | "Variable")) {
+        // UtiliKit build: the web build keeps the Latin presentation fonts and the small script
+        // faces, so slides made in PowerPoint keep their line breaks.
+        let small_script_face = scripts.split(',').any(|s| matches!(s.trim(), "Arab" | "Hebr" | "Thai" | "Geor" | "Deva")) || *family == "Noto Sans Symbols";
+        let latin_face = scripts.trim() == "Latn" && !(*family == "Liberation Mono" && style.contains("Italic"));
+        if wasm && !small_script_face && !latin_face && (*family, *style) != ("BIZ UDPGothic", "Regular") {
             continue;
         }
         let path = dir.join(file).canonicalize().map_err(|e| format!("{file}: {e}"))?;

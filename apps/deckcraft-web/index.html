@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>DeckCraft</title>
+  <title>UtiliKit Presentation Editor</title>
   <link data-trunk rel="rust" data-bin="deckcraft-web" data-wasm-opt="z" data-weak-refs />
-  <link data-trunk rel="icon" href="../../assets/app-icon/deckcraft.ico" />
+  <!-- Tab and home-screen icon: the UtiliKit mark (assets/utilikit, our own artwork). -->
+  <link data-trunk rel="copy-file" href="../../assets/utilikit/favicon-192.png" data-target-path="icons" />
+  <link rel="icon" type="image/png" href="icons/favicon-192.png" />
   <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #262626; }
     #deckcraft_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -15,6 +17,6 @@
 </head>
 <body>
   <canvas id="deckcraft_canvas"></canvas>
-  <div id="deckcraft_loading">Loading DeckCraft&hellip;</div>
+  <div id="deckcraft_loading">Loading UtiliKit Presentation Editor&hellip;</div>
 </body>
 </html>

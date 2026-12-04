@@ -381,7 +381,7 @@ impl Default for Prefs {
             ac_lists: true,
             ac_entries: Vec::new(),
             ac_removed: Vec::new(),
-            author: "Presenter".into(),
+            author: "Guest".into(),
             undo_limit: 500,
             recovery_minutes: 1.0,
             units: deckcraft_geom::Unit::Inches,
