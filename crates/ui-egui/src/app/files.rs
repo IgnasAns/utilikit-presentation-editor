@@ -229,7 +229,15 @@ impl SlideApp {
                 let name = self.session.active().map(|d| d.title()).unwrap_or_else(|| "Presentation".into());
                 let mut any = false;
                 let transparent = extra.get("transparentBackground").and_then(Value::as_bool).unwrap_or(false);
-                for (file, bytes) in web_image_files(&doc, slide, all, &name, ext, transparent) {
+                let files = web_image_files(&doc, slide, all, &name, ext, transparent);
+                // UtiliKit build: several slides arrive as one ZIP, so the browser asks once.
+                if files.len() > 1 {
+                    let files: Vec<(String, Vec<u8>)> =
+                        files.into_iter().enumerate().map(|(k, (_, bytes))| (format!("Slide{}.{ext}", k + 1), bytes)).collect();
+                    let zip = deckcraft_engine::cmd::file::zip_bytes(&files);
+                    return self.download(&format!("{name} slides.zip"), zip);
+                }
+                for (file, bytes) in files {
                     any = self.download(&file, Ok(bytes)) || any;
                 }
                 return any;

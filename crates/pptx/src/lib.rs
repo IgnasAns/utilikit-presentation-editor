@@ -13,6 +13,7 @@ mod touchup;
 mod xml;
 
 pub use craft_pptx::MAX_TAG_BYTES;
+pub use touchup::zip_files;
 /// The bounded XML reader the importer uses, for callers that read kept fragments (a shape's
 /// 3-D settings) instead of scanning strings.
 pub use xml::{Doc as XmlDoc, El as XmlEl, parse as parse_xml};

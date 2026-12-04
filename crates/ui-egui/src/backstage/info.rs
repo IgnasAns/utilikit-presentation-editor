@@ -10,8 +10,8 @@ pub const SAVE_TYPES: [(&str, &str, &str); 9] = [
     ("rtf", "Outline/RTF (*.rtf)", "The slide titles and bullet text for word processors"),
     ("png", "PNG Picture (*.png)", "The current slide as a picture"),
     ("jpeg", "JPEG Picture (*.jpg)", "The current slide as a compressed picture"),
-    ("pngAll", "PNG Pictures, all slides (*.png)", "Every slide as its own picture"),
-    ("jpegAll", "JPEG Pictures, all slides (*.jpg)", "Every slide as its own compressed picture"),
+    ("pngAll", "PNG Pictures, all slides (*.png)", "Every slide as its own picture, in one ZIP"),
+    ("jpegAll", "JPEG Pictures, all slides (*.jpg)", "Every slide as its own compressed picture, in one ZIP"),
 ];
 
 /// Info page properties: (`file.properties` key, label, hint).

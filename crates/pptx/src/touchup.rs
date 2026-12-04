@@ -32,6 +32,11 @@ pub(crate) fn package(bytes: Vec<u8>) -> Vec<u8> {
     craft_opc::zip_entries(&entries).unwrap_or(bytes)
 }
 
+/// `files` as one ZIP, for the downloads that hold several files.
+pub fn zip_files(files: &[(String, Vec<u8>)]) -> Option<Vec<u8>> {
+    craft_opc::zip_entries(files).ok()
+}
+
 fn text(parts: &BTreeMap<String, Vec<u8>>, name: &str) -> Option<String> {
     parts.get(name).and_then(|b| String::from_utf8(b.clone()).ok())
 }
@@ -127,9 +132,13 @@ fn charts(parts: &mut BTreeMap<String, Vec<u8>>) -> bool {
     any
 }
 
+/// A chart title's text properties, as PowerPoint writes them.
+const TITLE: &str = "<a:p><a:pPr><a:defRPr sz=\"1400\" b=\"0\"><a:solidFill><a:schemeClr val=\"tx1\"><a:lumMod val=\"65000\"/><a:lumOff val=\"35000\"/></a:schemeClr></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:pPr><a:r><a:rPr lang=\"en-US\"/><a:t>";
+const BARE_TITLE: &str = "<a:p><a:r><a:t>";
+
 /// The chart part with the grid lines, axis lines and text this editor draws.
 fn styled(xml: &str) -> String {
-    let xml = xml.replace("<c:majorGridlines/>", &format!("<c:majorGridlines>{GRID}</c:majorGridlines>"));
+    let xml = xml.replace("<c:majorGridlines/>", &format!("<c:majorGridlines>{GRID}</c:majorGridlines>")).replace(BARE_TITLE, TITLE);
     let mut out = String::with_capacity(xml.len() + 2048);
     let mut pieces = xml.split(TICK_LABELS);
     let Some(first) = pieces.next() else { return xml.clone() };

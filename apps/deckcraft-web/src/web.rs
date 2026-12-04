@@ -83,7 +83,7 @@ pub fn start() {
                         crate::host::Bridge::set_author(&mut app, &author);
                     }
                     crate::api::install(&mut app, cc.egui_ctx.clone());
-                    Ok(Box::new(WebShell { app, inbox, bridge: app_bridge }))
+                    Ok(Box::new(WebShell { app, inbox, bridge: app_bridge, showing: false }))
                 }),
             )
             .await;
@@ -124,6 +124,8 @@ struct WebShell {
     inbox: Inbox,
     /// The parent page that keeps the files (`?host=parent`).
     bridge: Option<crate::host::Bridge>,
+    /// UtiliKit build: whether the page was told that a slide show is on.
+    showing: bool,
 }
 
 impl eframe::App for WebShell {
@@ -142,6 +144,12 @@ impl eframe::App for WebShell {
             && let Some(host) = self.app.services.presenter.as_mut()
         {
             host.close();
+        }
+        let showing = self.app.show.as_ref().is_some_and(|s| !s.reading)
+            && self.app.session.active().is_some_and(|d| d.doc.show.show_type != "browsed");
+        if showing != self.showing {
+            self.showing = showing;
+            mark_show(showing);
         }
     }
 
@@ -191,6 +199,7 @@ fn services(inbox: Inbox, ctx: egui::Context) -> Services {
     };
     Services {
         presenter,
+        displays: Some(Box::new(displays)),
         open_async: Some(Box::new(move |purpose: &str, request: u64| {
             let inbox = open_inbox.clone();
             let ctx = ctx.clone();
@@ -220,6 +229,20 @@ fn services(inbox: Inbox, ctx: egui::Context) -> Services {
         inbox: Some(inbox),
         ..Default::default()
     }
+}
+
+/// UtiliKit build: how many displays the browser reports, where it can (Chrome and Edge).
+fn displays() -> Option<usize> {
+    let window = web_sys::window()?;
+    let screen = js_sys::Reflect::get(&window, &wasm_bindgen::JsValue::from_str("screen")).ok()?;
+    let extended = js_sys::Reflect::get(&screen, &wasm_bindgen::JsValue::from_str("isExtended")).ok()?.as_bool()?;
+    Some(if extended { 2 } else { 1 })
+}
+
+/// UtiliKit build: the page around the editor fills the screen while `data-show` is set.
+fn mark_show(on: bool) {
+    let Some(root) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.document_element()) else { return };
+    let _ = if on { root.set_attribute("data-show", "1") } else { root.remove_attribute("data-show") };
 }
 
 fn push_inbox(inbox: &Inbox, event: InboxEvent) {
@@ -261,7 +284,7 @@ fn mime_for(name: &str) -> &'static str {
         Some("gif") => "image/gif",
         Some("txt") => "text/plain",
         Some("pptx") => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        Some("deckcraft") => "application/zip",
+        Some("deckcraft" | "zip") => "application/zip",
         _ => "application/octet-stream",
     }
 }

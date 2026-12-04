@@ -450,6 +450,11 @@ pub fn parse_slide_range(text: &str, count: usize) -> Result<Vec<usize>> {
     Ok(out)
 }
 
+/// UtiliKit build: `files` as one ZIP.
+pub fn zip_bytes(files: &[(String, Vec<u8>)]) -> Result<Vec<u8>> {
+    deckcraft_pptx::zip_files(files).ok_or_else(|| EngineError::Other("the ZIP could not be written".into()))
+}
+
 /// PDF bytes for `doc` with [`pdf_options`] from `p`.
 pub fn pdf_bytes(doc: &Presentation, p: &Value) -> Result<Vec<u8>> {
     deckcraft_pdf::export(doc, &pdf_options(p, doc.slides.len())?).map_err(|e| EngineError::Other(e.to_string()))

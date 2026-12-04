@@ -24,5 +24,9 @@ Base: DeckCraft v0.20.0. Changes in this version (notice of modification, Apache
   elsewhere keep their line breaks. Aptos, Segoe UI, Georgia and some other fonts are shown in the
   embedded face closest in width. Licences in OFL-*.txt.
 - Saved .pptx files hold each comment once (the modern form), and charts made in the editor get light
-  grid lines and their numbers as an embedded workbook (crates/pptx/src/touchup.rs).
+  grid lines, a title in the theme font and their numbers as an embedded workbook
+  (crates/pptx/src/touchup.rs).
+- In the browser: a slide show marks the page (data-show), so the site can fill the screen; presenter
+  view opens only with a second display where the browser can tell; all slides exported as pictures
+  arrive as one ZIP.
 - The web site ships this file with the licences and notices, without upstream's README.
