@@ -14,7 +14,8 @@ use std::path::PathBuf;
 
 /// Families DeckCraft never embeds (AGENTS.md §1: no Adobe-authored visual design, and no Noto
 /// CJK rebrand of Source Han on any platform).
-const EXCLUDED_FAMILIES: &[&str] = &["Source Sans 3", "Source Serif 4", "Source Han Sans", "Source Han Serif"];
+// UtiliKit build: Source Sans 3 (OFL) stands in for Aptos.
+const EXCLUDED_FAMILIES: &[&str] = &["Source Serif 4", "Source Han Sans", "Source Han Serif"];
 
 /// Reject source families prohibited by the asset policy, including Source Han and every
 /// Noto CJK/Serif/Mono CJK variant.

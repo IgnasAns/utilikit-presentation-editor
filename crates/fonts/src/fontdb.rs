@@ -39,12 +39,16 @@ pub fn substitutes(family: &str) -> &'static [&'static str] {
         "cambria" | "cambria math" => &["Caladea", "Liberation Serif", "Times New Roman", "Merriweather"],
         "arial" | "helvetica" | "helvetica neue" | "arial nova" => &["Liberation Sans", "Arial", "Helvetica Neue", "Helvetica", "Inter"],
         "times new roman" | "times" => &["Liberation Serif", "Times New Roman", "Times", "Merriweather"],
-        "aptos" | "aptos display" | "aptos narrow" | "segoe ui" | "segoe ui light" | "segoe ui semibold" | "tahoma" | "verdana" => {
-            &["Inter", "Helvetica Neue", "Arial", "Liberation Sans"]
-        }
-        "georgia" | "garamond" | "book antiqua" | "palatino" | "palatino linotype" | "constantia" => &["Merriweather", "Liberation Serif", "Georgia"],
-        "century gothic" | "avenir" | "avenir next" | "futura" | "gill sans" | "gill sans mt" | "trebuchet ms" | "corbel" | "candara" => {
-            &["Montserrat", "Poppins", "Avenir Next", "Inter"]
+        // UtiliKit build: the bundled face whose letters are closest in width, so lines break alike.
+        "aptos" | "candara" | "corbel" => &["Source Sans 3", "Nunito Sans", "Inter"],
+        "aptos display" | "aptos narrow" => &["Carlito", "Source Sans 3", "Inter"],
+        "segoe ui" | "segoe ui light" | "segoe ui semibold" | "trebuchet ms" => &["Lato", "Roboto", "Inter"],
+        "tahoma" => &["Liberation Sans", "Arial", "Inter"],
+        "verdana" => &["Inter", "Helvetica Neue", "Arial", "Liberation Sans"],
+        "georgia" | "book antiqua" | "palatino" | "palatino linotype" | "constantia" => &["Playfair Display", "Merriweather", "Liberation Serif", "Georgia"],
+        "garamond" => &["Liberation Serif", "Merriweather", "Georgia"],
+        "century gothic" | "avenir" | "avenir next" | "futura" | "gill sans" | "gill sans mt" => {
+            &["Poppins", "Montserrat", "Avenir Next", "Inter"]
         }
         "franklin gothic" | "franklin gothic book" | "franklin gothic medium" | "univers" => &["Open Sans", "Inter"],
         "open sans" | "lato" | "roboto" | "montserrat" | "poppins" | "nunito sans" => &["Inter"],

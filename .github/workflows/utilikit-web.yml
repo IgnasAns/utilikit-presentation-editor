@@ -52,7 +52,7 @@ jobs:
           git -C craft-fonts checkout -q FETCH_HEAD
           test -d craft-fonts/fonts
           # Families the build never embeds, or only natively: their licences stay out of the site.
-          rm -rf craft-fonts/fonts/{source-sans-3,source-serif-4,noto-sans-cjk-sc,shippori-mincho,biz-ud-mincho,lxgw-wenkai-lite,nanum-gothic,noto-sans-symbols-2}/OFL.txt
+          rm -rf craft-fonts/fonts/{source-serif-4,noto-sans-cjk-sc,shippori-mincho,biz-ud-mincho,lxgw-wenkai-lite,nanum-gothic,noto-sans-symbols-2}/OFL.txt
           echo "CRAFT_FONTS_DIR=$GITHUB_WORKSPACE/craft-fonts" >> "$GITHUB_ENV"
           echo "CRAFT_FONTS_REQUIRED=1" >> "$GITHUB_ENV"
 

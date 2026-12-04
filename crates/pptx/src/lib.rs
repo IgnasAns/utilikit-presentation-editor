@@ -9,6 +9,7 @@
 
 mod cfb;
 mod convert;
+mod touchup;
 mod xml;
 
 pub use craft_pptx::MAX_TAG_BYTES;
@@ -852,7 +853,7 @@ fn patch_exported_slides(p: &Presentation, bytes: Vec<u8>) -> Result<Vec<u8>, Pp
 pub fn export(p: &Presentation) -> Result<Vec<u8>, PptxError> {
     check_table_caps(p)?;
     let bytes = craft_pptx::export(&convert::pres_to_craft(p), &DeckDefaults)?;
-    patch_exported_slides(p, bytes)
+    patch_exported_slides(p, bytes).map(touchup::package)
 }
 
 /// Write a package for `ext`: `potx` (template) and `ppsx` (slide show) differ from `pptx` only in
@@ -861,7 +862,7 @@ pub fn export_as(p: &Presentation, ext: &str) -> Result<Vec<u8>, PptxError> {
     check_table_caps(p)?;
     let ext = ext.trim_start_matches('.').to_ascii_lowercase();
     let bytes = craft_pptx::export_as(&convert::pres_to_craft(p), &DeckDefaults, &ext)?;
-    patch_exported_slides(p, bytes)
+    patch_exported_slides(p, bytes).map(touchup::package)
 }
 
 #[cfg(test)]
