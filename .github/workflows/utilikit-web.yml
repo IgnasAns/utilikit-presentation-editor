@@ -4,8 +4,6 @@ name: UtiliKit web build
 # signing or publishing. Manual only.
 on:
   workflow_dispatch:
-  push:
-    branches: [utilikit]
 
 permissions:
   contents: read
